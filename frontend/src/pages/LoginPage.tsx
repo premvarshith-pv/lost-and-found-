@@ -40,7 +40,7 @@ export const LoginPage: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
         <div className="mb-6 flex justify-center">
-          <Logo />
+          <Logo lightText />
         </div>
         <h1 className="text-center text-xl font-bold text-white">Sign in to your account</h1>
         <p className="mt-1 text-center text-xs text-slate-400">

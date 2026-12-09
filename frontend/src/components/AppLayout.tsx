@@ -93,7 +93,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
     <div className="flex h-full flex-col justify-between bg-slate-900 text-slate-200 px-3 py-5">
       <div>
         <Link to="/dashboard" className="mb-6 block px-2">
-          <Logo />
+          <Logo lightText />
         </Link>
 
         <div className="mb-4 px-2">

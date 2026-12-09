@@ -3,9 +3,10 @@ import React from 'react';
 interface LogoProps {
   className?: string;
   showText?: boolean;
+  lightText?: boolean;
 }
 
-export const Logo: React.FC<LogoProps> = ({ className = '', showText = true }) => {
+export const Logo: React.FC<LogoProps> = ({ className = '', showText = true, lightText = false }) => {
   return (
     <div className={`inline-flex items-center gap-2.5 ${className}`}>
       <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 shadow-md shadow-blue-500/20">
@@ -30,10 +31,14 @@ export const Logo: React.FC<LogoProps> = ({ className = '', showText = true }) =
       </div>
       {showText && (
         <div className="leading-tight">
-          <span className="block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+          <span
+            className={`block text-sm font-bold tracking-tight ${
+              lightText ? 'text-white' : 'text-slate-900 dark:text-white'
+            }`}
+          >
             Lost &amp; Found Detective
           </span>
-          <span className="block text-[10px] font-medium text-blue-600 dark:text-blue-400">
+          <span className="block text-[10px] font-medium text-blue-500 dark:text-blue-400">
             Multi-Agent Campus AI
           </span>
         </div>

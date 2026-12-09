@@ -45,7 +45,7 @@ export const LandingPage: React.FC = () => {
       {/* Top Navbar */}
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <Logo />
+          <Logo lightText />
           <div className="flex items-center gap-3">
             <Link
               to="/login"

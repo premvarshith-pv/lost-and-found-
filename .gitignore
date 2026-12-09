@@ -14,8 +14,9 @@ frontend/dist/
 # SQLite database & uploaded images
 *.db
 *.db-journal
-backend/prisma/*.db
+backend/prisma/dev.db
 backend/prisma/*.db-journal
+!backend/prisma/seed-template.db
 backend/uploads/*
 !backend/uploads/.gitkeep
 
