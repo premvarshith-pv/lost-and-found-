@@ -3,8 +3,26 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate --schema=backend/prisma/schema.prisma",
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "build": "cd backend && npm install && npx prisma generate && npm run build && cd ../frontend && npm install && npm run build",
     "start": "cd backend && npx prisma migrate deploy && npm start"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.2",
+    "uuid": "^11.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
   }
 }
