@@ -177,40 +177,49 @@ router.patch('/profile', authenticate, async (req: AuthRequest, res: Response) =
 router.post('/google', async (req, res: Response) => {
   try {
     const schema = z.object({
-      email: z.string().email(),
-      name: z.string().min(1).max(100).optional(),
-      credential: z.string().optional(),
+      credential: z.string().min(20, 'Official Google ID token is required.'),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Please provide a valid Gmail address.' });
+      res.status(400).json({ error: 'Official Google Sign-In credential is required.' });
       return;
     }
 
-    let email = parsed.data.email.toLowerCase().trim();
-    let name = parsed.data.name?.trim() || email.split('@')[0];
-
-    // If a Google ID token is provided and GOOGLE_CLIENT_ID is configured, verify it with Google
-    if (parsed.data.credential && process.env.GOOGLE_CLIENT_ID) {
-      const verifyRes = await fetch(
-        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(parsed.data.credential)}`
-      );
-      if (!verifyRes.ok) {
-        res.status(401).json({ error: 'Invalid Google sign-in token.' });
-        return;
-      }
-      const tokenInfo = (await verifyRes.json()) as {
-        email?: string;
-        name?: string;
-        aud?: string;
-      };
-      if (tokenInfo.aud !== process.env.GOOGLE_CLIENT_ID || !tokenInfo.email) {
-        res.status(401).json({ error: 'Google token audience mismatch.' });
-        return;
-      }
-      email = tokenInfo.email.toLowerCase().trim();
-      name = tokenInfo.name || name;
+    const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    if (!googleClientId) {
+      res.status(503).json({
+        error: 'Official Google Sign-In is not configured on the server (missing GOOGLE_CLIENT_ID).',
+      });
+      return;
     }
+
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(parsed.data.credential)}`
+    );
+    if (!verifyRes.ok) {
+      res.status(401).json({ error: 'Invalid or expired Google sign-in token.' });
+      return;
+    }
+
+    const tokenInfo = (await verifyRes.json()) as {
+      email?: string;
+      email_verified?: string | boolean;
+      name?: string;
+      picture?: string;
+      aud?: string;
+    };
+
+    if (
+      tokenInfo.aud !== googleClientId ||
+      !tokenInfo.email ||
+      (tokenInfo.email_verified !== true && tokenInfo.email_verified !== 'true')
+    ) {
+      res.status(401).json({ error: 'Google account verification failed.' });
+      return;
+    }
+
+    const email = tokenInfo.email.toLowerCase().trim();
+    const name = tokenInfo.name?.trim() || email.split('@')[0];
 
     let user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -222,13 +231,14 @@ router.post('/google', async (req, res: Response) => {
           passwordHash: randomPassHash,
           role: 'STUDENT',
           department: 'General',
+          profileImage: tokenInfo.picture || null,
         },
       });
 
       await prisma.activityLog.create({
         data: {
           userId: user.id,
-          action: 'USER_GOOGLE_SIGNIN',
+          action: 'USER_GOOGLE_OAUTH_SIGNIN',
           entityType: 'User',
           entityId: user.id,
         },
@@ -250,7 +260,7 @@ router.post('/google', async (req, res: Response) => {
     });
   } catch (err) {
     console.error('Google sign-in error:', err);
-    res.status(500).json({ error: 'Gmail sign-in failed' });
+    res.status(500).json({ error: 'Official Google sign-in failed' });
   }
 });
 
