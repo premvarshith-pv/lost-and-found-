@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import fs from 'fs';
 import { env } from './config/env';
 import authRoutes from './routes/auth';
 import lostItemRoutes from './routes/lostItems';
@@ -21,7 +23,7 @@ app.use(
 );
 app.use(
   cors({
-    origin: [env.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: true,
     credentials: true,
   })
 );
@@ -48,6 +50,15 @@ app.use('/api/recovery', recoveryRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', demoRoutes);
+
+// Serve built frontend in unified full-stack deployments
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
 
 // Global error handler
 app.use(

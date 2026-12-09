@@ -1,4 +1,5 @@
-const API_BASE = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
+const API_BASE = `${API_ORIGIN}/api`;
 
 export function getAuthToken(): string | null {
   return localStorage.getItem('lfd_token');
