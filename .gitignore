@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit secrets or API keys)
+.env
+.env.local
+backend/.env
+
+# Build outputs
+dist/
+backend/dist/
+frontend/dist/
+
+# SQLite database & uploaded images
+*.db
+*.db-journal
+backend/prisma/*.db
+backend/prisma/*.db-journal
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
